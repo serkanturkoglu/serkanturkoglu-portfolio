@@ -9,6 +9,10 @@ export interface ResolvedProject extends Project {
   vimeoId?: string;
   vimeoHash?: string;
   durationSeconds?: number;
+  /** Width ÷ height of the film (e.g. 1.78 for 16:9, 1.33 for 4:3), when known. */
+  aspectRatio?: number;
+  /** Publication day on Vimeo (ISO date), when known. */
+  uploadDate?: string;
 }
 
 interface ResolveOptions {
@@ -40,6 +44,9 @@ export async function resolveProject(
     vimeoId: parsed?.id,
     vimeoHash: parsed?.hash,
     durationSeconds: oembed?.durationSeconds,
+    aspectRatio:
+      oembed?.width && oembed?.height ? oembed.width / oembed.height : undefined,
+    uploadDate: oembed?.uploadDate,
   };
 }
 

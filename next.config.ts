@@ -41,7 +41,15 @@ const nextConfig: NextConfig = {
   // Removes the "X-Powered-By: Next.js" response header, which otherwise
   // advertises the exact framework to anyone fingerprinting the stack.
   poweredByHeader: false,
+  experimental: {
+    // Lets React's <ViewTransition> animate route changes (page crossfade,
+    // and the card thumbnail morphing into the video on a project page).
+    // Browsers without the View Transitions API just navigate as before.
+    viewTransition: true,
+  },
   images: {
+    // AVIF first (smaller files at the same quality), WebP as the fallback.
+    formats: ["image/avif", "image/webp"],
     qualities: [75, 90],
     remotePatterns: [
       {
@@ -55,6 +63,16 @@ const nextConfig: NextConfig = {
       {
         source: "/(.*)",
         headers: securityHeaders,
+      },
+      {
+        // The showreel files are large and change rarely: browsers keep them
+        // for a day and may show the kept copy for up to a week while they
+        // quietly check for a new one. A replaced reel reaches returning
+        // visitors within a day.
+        source: "/showreel/:file*",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" },
+        ],
       },
     ];
   },

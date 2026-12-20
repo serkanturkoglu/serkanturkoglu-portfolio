@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { CATEGORY_LABELS, CATEGORY_ORDER, about } from "@/data/siteContent";
 
@@ -23,6 +24,42 @@ export function SiteHeader() {
   const [mobileWorkOpen, setMobileWorkOpen] = useState(false);
   const [workDropdownOpen, setWorkDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const pathname = usePathname();
+  const [atTop, setAtTop] = useState(true);
+  const [hidden, setHidden] = useState(false);
+
+  // Slides away while scrolling down and comes back on the way up; over the
+  // home page's showreel it stays transparent until the page moves.
+  useEffect(() => {
+    let last = window.scrollY;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const y = window.scrollY;
+      setAtTop(y < 24);
+      if (Math.abs(y - last) > 6) {
+        setHidden(y > last && y > 160);
+        last = y;
+      }
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, []);
+
+  useEffect(() => {
+    // A newly opened page always shows the header.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setHidden(false);
+  }, [pathname]);
+
+  const transparent = atTop && pathname === "/" && !mobileOpen;
 
   useEffect(() => {
     if (!workDropdownOpen) return;
@@ -51,7 +88,15 @@ export function SiteHeader() {
   }
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 border-b border-border bg-background/40 backdrop-blur-md">
+    <header
+      className={`fixed inset-x-0 top-0 z-50 border-b transition-[transform,background-color,border-color,backdrop-filter] duration-500 ease-[cubic-bezier(0.2,0.7,0.2,1)] ${
+        hidden && !mobileOpen && !workDropdownOpen ? "-translate-y-full" : "translate-y-0"
+      } ${
+        transparent
+          ? "border-transparent bg-transparent backdrop-blur-0"
+          : "border-border bg-background/60 backdrop-blur-md"
+      }`}
+    >
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6 md:px-10">
         <Link
           href="/"

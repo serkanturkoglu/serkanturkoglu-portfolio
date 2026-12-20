@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { MaskIn } from "@/components/SplitText";
 import { WorkGrid } from "@/components/WorkGrid";
 import { about } from "@/data/siteContent";
 import { getAllProjects } from "@/lib/content";
@@ -11,8 +12,8 @@ export const metadata: Metadata = {
   title,
   description,
   alternates: { canonical: "/work" },
-  openGraph: { title, description, url: "/work" },
-  twitter: { card: "summary_large_image", title, description },
+  openGraph: { title, description, url: "/work", images: ["/opengraph-image"] },
+  twitter: { card: "summary_large_image", title, description, images: ["/opengraph-image"] },
 };
 
 export default async function WorkPage() {
@@ -25,7 +26,7 @@ export default async function WorkPage() {
           Work
         </p>
         <h1 className="font-display text-3xl font-bold leading-[0.95] md:text-5xl">
-          Music videos, commercials, and fashion films.
+          <MaskIn delay={120}>Music videos, commercials, and fashion films.</MaskIn>
         </h1>
       </div>
 

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import { Reveal } from "@/components/Reveal";
+import { MaskIn } from "@/components/SplitText";
 import Link from "next/link";
 import { about } from "@/data/siteContent";
 import { resolvePublicImage } from "@/lib/content";
@@ -11,8 +13,8 @@ export const metadata: Metadata = {
   title,
   description: about.shortBio,
   alternates: { canonical: "/about" },
-  openGraph: { title, description: about.shortBio, url: "/about" },
-  twitter: { card: "summary_large_image", title, description: about.shortBio },
+  openGraph: { title, description: about.shortBio, url: "/about", images: ["/opengraph-image"] },
+  twitter: { card: "summary_large_image", title, description: about.shortBio, images: ["/opengraph-image"] },
 };
 
 export default function AboutPage() {
@@ -25,30 +27,36 @@ export default function AboutPage() {
           About
         </p>
         <h1 className="font-display text-3xl font-bold leading-[0.95] md:text-5xl">
-          {about.name}
+          <MaskIn delay={120}>{about.name}</MaskIn>
         </h1>
       </div>
 
       <div className="grid grid-cols-1 gap-12 md:grid-cols-[360px_1fr] md:gap-16">
+        <Reveal variant="media">
         <div
-          className="relative aspect-[4/5] overflow-hidden rounded-sm"
+          className="card-media relative aspect-[4/5] overflow-hidden rounded-sm"
           style={profileImage ? undefined : { background: placeholderGradient("about-portrait") }}
         >
           {profileImage ? (
-            <Image
-              src={profileImage}
-              alt={about.name}
-              fill
-              sizes="(min-width: 768px) 360px, 100vw"
-              className="object-cover"
-              priority
-            />
+            <div className="card-zoom absolute inset-0">
+              <div className="card-parallax absolute inset-x-0 -inset-y-[8%]">
+                <Image
+                  src={profileImage}
+                  alt={about.name}
+                  fill
+                  sizes="(min-width: 768px) 360px, 100vw"
+                  className="object-cover"
+                  priority
+                />
+              </div>
+            </div>
           ) : (
             <span className="grain" />
           )}
         </div>
+        </Reveal>
 
-        <div className="flex flex-col gap-6">
+        <Reveal delay={200} className="flex flex-col gap-6">
           {about.longBio.map((paragraph, index) => (
             <p
               key={index}
@@ -69,7 +77,7 @@ export default function AboutPage() {
           >
             Get in Touch
           </Link>
-        </div>
+        </Reveal>
       </div>
     </div>
   );
