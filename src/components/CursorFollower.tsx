@@ -4,58 +4,84 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 /**
- * On desktops, a round label ("Play") follows the pointer while it is over
- * an element marked with data-cursor. Hidden on touch devices and for
- * visitors who prefer reduced motion; the normal pointer always stays.
+ * On desktops a small dot trails the pointer with a little weight. Over
+ * links and buttons it opens into a ring; over an element marked with
+ * data-cursor (project cards) it grows into a labelled circle ("Play").
+ * Every click sends a soft ring outwards from the pointer, on touch screens
+ * too. The normal pointer always stays; visitors who prefer reduced motion
+ * get none of this.
  */
 export function CursorFollower() {
   const ref = useRef<HTMLDivElement>(null);
-  const [label, setLabel] = useState<string | null>(null);
-  // The last label stays written while the circle shrinks away, so the text
-  // does not vanish before the circle does.
+  const [mode, setMode] = useState<"hidden" | "dot" | "ring" | "label">("hidden");
+  // The last label stays written while the circle shrinks away.
   const [shown, setShown] = useState("");
   const pathname = usePathname();
 
-  // A new page means whatever was under the pointer is gone: hide the label
-  // until the pointer moves again.
+  // A new page means whatever was under the pointer is gone.
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setLabel(null);
+    setMode((current) => (current === "hidden" ? current : "dot"));
   }, [pathname]);
 
   useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const pulse = (event: PointerEvent) => {
+      const ring = document.createElement("span");
+      ring.className = "click-pulse";
+      ring.style.left = `${event.clientX}px`;
+      ring.style.top = `${event.clientY}px`;
+      ring.addEventListener("animationend", () => ring.remove());
+      document.body.appendChild(ring);
+    };
+    window.addEventListener("pointerdown", pulse, { passive: true });
+
     const fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!fine || reduce) return;
+    if (!fine) return () => window.removeEventListener("pointerdown", pulse);
 
-    let x = window.innerWidth / 2;
-    let y = window.innerHeight / 2;
-    let cx = x;
-    let cy = y;
+    let x = 0;
+    let y = 0;
+    let cx = 0;
+    let cy = 0;
     let frame = 0;
+    let started = false;
 
-    // Runs only while the circle is still catching up with the pointer.
+    // Runs only while the dot is still catching up with the pointer.
     const loop = () => {
-      cx += (x - cx) * 0.18;
-      cy += (y - cy) * 0.18;
+      cx += (x - cx) * 0.2;
+      cy += (y - cy) * 0.2;
       if (ref.current) ref.current.style.transform = `translate3d(${cx}px, ${cy}px, 0)`;
       frame = Math.abs(x - cx) + Math.abs(y - cy) > 0.3 ? requestAnimationFrame(loop) : 0;
     };
 
     const onMove = (event: PointerEvent) => {
+      if (event.pointerType !== "mouse") return;
       x = event.clientX;
       y = event.clientY;
+      if (!started) {
+        started = true;
+        cx = x;
+        cy = y;
+      }
       if (!frame) frame = requestAnimationFrame(loop);
-      const target = (event.target as Element | null)?.closest?.("[data-cursor]");
-      const next = target ? target.getAttribute("data-cursor") : null;
-      setLabel(next);
-      if (next) setShown(next);
+      const target = event.target as Element | null;
+      const labelled = target?.closest?.("[data-cursor]");
+      if (labelled) {
+        setShown(labelled.getAttribute("data-cursor") ?? "");
+        setMode("label");
+      } else if (target?.closest?.("a, button, [role='tab']")) {
+        setMode("ring");
+      } else {
+        setMode("dot");
+      }
     };
-    const onLeave = () => setLabel(null);
+    const onLeave = () => setMode("hidden");
     window.addEventListener("pointermove", onMove, { passive: true });
     document.documentElement.addEventListener("pointerleave", onLeave);
     return () => {
       cancelAnimationFrame(frame);
+      window.removeEventListener("pointerdown", pulse);
       window.removeEventListener("pointermove", onMove);
       document.documentElement.removeEventListener("pointerleave", onLeave);
     };
@@ -63,12 +89,8 @@ export function CursorFollower() {
 
   return (
     <div ref={ref} aria-hidden="true" className="pointer-events-none fixed left-0 top-0 z-[60]">
-      <div
-        className={`-translate-x-1/2 -translate-y-1/2 flex h-20 w-20 items-center justify-center rounded-full bg-foreground text-[10px] font-semibold uppercase tracking-[0.2em] text-background transition-[scale,opacity] duration-300 ease-out ${
-          label ? "scale-100 opacity-100" : "scale-50 opacity-0"
-        }`}
-      >
-        {label ?? shown}
+      <div className="cursor-dot" data-mode={mode}>
+        <span>{shown}</span>
       </div>
     </div>
   );

@@ -83,7 +83,7 @@ export default function RootLayout({
         <link rel="preconnect" href="https://i.vimeocdn.com" crossOrigin="anonymous" />
         <link rel="preconnect" href="https://player.vimeo.com" />
       </head>
-      <body className="min-h-full flex flex-col bg-background text-foreground">
+      <body className="min-h-full flex flex-col text-foreground">
         {/* Keyboard and screen-reader users can jump past the menu. */}
         <a
           href="#content"
@@ -91,6 +91,13 @@ export default function RootLayout({
         >
           Skip to content
         </a>
+        {/* Slow drifting light and fine moving film grain behind and over
+            the whole site, so the dark surfaces never sit completely still. */}
+        <div className="ambient" aria-hidden="true">
+          <span className="ambient-glow ambient-glow-a" />
+          <span className="ambient-glow ambient-glow-b" />
+        </div>
+        <div className="film-grain" aria-hidden="true" />
         <SmoothScroll />
         <CursorFollower />
         <SiteHeader />

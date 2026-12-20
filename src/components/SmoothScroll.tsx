@@ -17,7 +17,7 @@ export function SmoothScroll() {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const fine = window.matchMedia("(pointer: fine)").matches;
     if (reduce || !fine) return;
-    const lenis = new Lenis({ lerp: 0.1, wheelMultiplier: 0.9, autoRaf: true, anchors: true });
+    const lenis = new Lenis({ lerp: 0.075, wheelMultiplier: 0.85, autoRaf: true, anchors: true });
     lenisRef.current = lenis;
     return () => {
       lenis.destroy();
