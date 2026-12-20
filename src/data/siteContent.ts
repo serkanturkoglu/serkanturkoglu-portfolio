@@ -467,6 +467,58 @@ export const projects: Project[] = [
     order: 25,
     categoryOrder: -4,
   },
+  {
+    title: "OBYA - Kaybettiğim Aşklar (Official Music Video)",
+    category: "music-video",
+    year: 2026,
+    client: "Rapkology",
+    role: "Director",
+    description:
+      "",
+    thumbnail: "",
+    vimeoUrl: "https://vimeo.com/1256826217",
+    order: 26,
+    categoryOrder: -10,
+  },
+  {
+    title: "Lark - YALAN ASKIN (Official Music Video)",
+    category: "music-video",
+    year: 2026,
+    client: "Rapkology",
+    role: "Director",
+    description:
+      "",
+    thumbnail: "",
+    vimeoUrl: "https://vimeo.com/1256823948",
+    order: 27,
+    categoryOrder: -9,
+  },
+  {
+    title: "ATO AFRO - KAHPE BANA MI HAYAT (Official Music Video)",
+    category: "music-video",
+    year: 2026,
+    client: "Rapkology",
+    role: "Director",
+    description:
+      "",
+    thumbnail: "",
+    vimeoUrl: "https://vimeo.com/1256835311",
+    order: 28,
+    categoryOrder: -8,
+  },
+  {
+    title: "KEİŞAN X CEG - BOŞLUK (Official Music Video)",
+    category: "music-video",
+    year: 2026,
+    client: "Neef Social & MB Müzik Bankası",
+    role: "Director",
+    description:
+      "",
+    thumbnail: "",
+    vimeoUrl: "https://vimeo.com/1239092427",
+    order: 29,
+    categoryOrder: -7,
+  },
 
   
   {
@@ -665,5 +717,18 @@ export const projects: Project[] = [
     vimeoUrl: "https://vimeo.com/1078332917",
     featured: true,
     order: 8,
+  },
+  {
+    title: "CRAVERS - THE NEXT CHAPTER",
+    category: "fashion-film",
+    year: 2026,
+    client: "CRAVERS",
+    role: "Director",
+    description:
+      "",
+    thumbnail: "",
+    vimeoUrl: "https://vimeo.com/1256828228",
+    order: 30,
+    categoryOrder: 0,
   },
 ];
