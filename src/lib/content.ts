@@ -59,6 +59,15 @@ export function getFeaturedProjects(): Project[] {
     .sort((a, b) => a.order - b.order);
 }
 
+/**
+ * Ana sayfa showreel'inde dönen projeler (`showreel: true`). Hiçbiri
+ * işaretlenmemişse eski davranışa, yani öne çıkan projelere döner.
+ */
+export function getShowreelProjects(): Project[] {
+  const marked = projects.filter((project) => project.showreel);
+  return marked.length > 0 ? marked : getFeaturedProjects();
+}
+
 export function getProjectBySlug(slug: string): Project | undefined {
   return projects.find((project) => getProjectSlug(project) === slug);
 }

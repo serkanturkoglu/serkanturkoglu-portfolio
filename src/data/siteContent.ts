@@ -117,6 +117,12 @@ export interface Project {
   vimeoUrl?: string;
   /** true yaparsanız proje ana sayfadaki "Selected Work" vitrininde görünür. */
   featured?: boolean;
+  /**
+   * true yaparsanız projenin kısa bir bölümü ana sayfanın en üstündeki
+   * showreel'de döner. 8–14 iş idealdir; dikey (9:16) videoları eklemeyin,
+   * tam ekranda çok kırpılırlar.
+   */
+  showreel?: boolean;
   /** Sıralamayı belirler — küçük sayı önce gösterilir. */
   order: number;
   /**
@@ -146,6 +152,7 @@ export const projects: Project[] = [
       "",
     thumbnail: "",
     vimeoUrl: "https://vimeo.com/1100479308",
+    showreel: true,
     featured: true,
     order: 1,
   },
@@ -159,6 +166,7 @@ export const projects: Project[] = [
       "",
     thumbnail: "",
     vimeoUrl: "https://vimeo.com/1177071683",
+    showreel: true,
     order: 2,
   },
   {
@@ -451,6 +459,7 @@ export const projects: Project[] = [
       "",
     thumbnail: "",
     vimeoUrl: "https://vimeo.com/1239086596",
+    showreel: true,
     order: 24,
     categoryOrder: -6,
   },
@@ -477,6 +486,7 @@ export const projects: Project[] = [
       "",
     thumbnail: "",
     vimeoUrl: "https://vimeo.com/1256826217",
+    showreel: true,
     order: 2,
     categoryOrder: -10,
   },
@@ -490,6 +500,7 @@ export const projects: Project[] = [
       "",
     thumbnail: "",
     vimeoUrl: "https://vimeo.com/1256823948",
+    showreel: true,
     order: 3,
     categoryOrder: -9,
   },
@@ -503,6 +514,7 @@ export const projects: Project[] = [
       "",
     thumbnail: "",
     vimeoUrl: "https://vimeo.com/1256835311",
+    showreel: true,
     order: 4,
     categoryOrder: -8,
   },
@@ -529,6 +541,7 @@ export const projects: Project[] = [
       "",
     thumbnail: "",
     vimeoUrl: "https://vimeo.com/1256836194",
+    showreel: true,
     order: 7,
     categoryOrder: -7.5,
   },
@@ -557,6 +570,7 @@ export const projects: Project[] = [
       "",
     thumbnail: "",
     vimeoUrl: "https://vimeo.com/1149549769",
+    showreel: true,
     featured: true,
     order: 1,
   },
@@ -583,6 +597,7 @@ export const projects: Project[] = [
       "",
     thumbnail: "",
     vimeoUrl: "https://vimeo.com/1078350966",
+    showreel: true,
     featured: true,
     order: 3,
   },
@@ -636,6 +651,7 @@ export const projects: Project[] = [
       "",
     thumbnail: "",
     vimeoUrl: "https://vimeo.com/1100476945",
+    showreel: true,
     featured: true,
     order: 1,
   },
@@ -650,6 +666,7 @@ export const projects: Project[] = [
       "",
     thumbnail: "",
     vimeoUrl: "https://vimeo.com/1144269972",
+    showreel: true,
     featured: true,
     order: 2,
   },
@@ -728,6 +745,7 @@ export const projects: Project[] = [
       "",
     thumbnail: "",
     vimeoUrl: "https://vimeo.com/1146633355",
+    showreel: true,
     featured: true,
     order: 8,
   },

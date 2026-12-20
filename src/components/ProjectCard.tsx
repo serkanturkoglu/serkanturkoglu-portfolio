@@ -1,5 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
+import { ViewTransition } from "react";
+import { CardMedia } from "@/components/CardMedia";
 import { CATEGORY_LABELS } from "@/data/siteContent";
 import type { ResolvedProject } from "@/lib/resolve-project";
 import { placeholderGradient } from "@/lib/placeholder";
@@ -10,7 +12,11 @@ export function ProjectCard({ project }: { project: ResolvedProject }) {
       href={`/work/${project.slug}`}
       className="group block transition-transform duration-150 ease-out focus-visible:outline-none active:scale-[0.98]"
     >
-      <div
+      <ViewTransition name={`media-${project.slug}`} share="media-morph" default="none">
+      <CardMedia
+        vimeoId={project.vimeoId}
+        vimeoHash={project.vimeoHash}
+        durationSeconds={project.durationSeconds}
         className="relative aspect-[16/10] overflow-hidden rounded-sm"
         style={
           project.thumbnailUrl
@@ -21,7 +27,7 @@ export function ProjectCard({ project }: { project: ResolvedProject }) {
         {project.thumbnailUrl ? (
           <Image
             src={project.thumbnailUrl}
-            alt=""
+            alt={`${project.title} — ${CATEGORY_LABELS[project.category]}`}
             fill
             quality={90}
             sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
@@ -30,7 +36,7 @@ export function ProjectCard({ project }: { project: ResolvedProject }) {
         ) : (
           <span className="grain" />
         )}
-        <div className="absolute inset-0 flex items-center justify-center">
+        <div className="absolute inset-0 z-[1] flex items-center justify-center transition-opacity duration-300 group-hover:opacity-0">
           <span className="flex h-12 w-12 items-center justify-center rounded-full border border-foreground/25 transition-all duration-300 ease-out group-hover:scale-110 group-hover:border-foreground/60">
             <svg
               viewBox="0 0 24 24"
@@ -41,8 +47,9 @@ export function ProjectCard({ project }: { project: ResolvedProject }) {
             </svg>
           </span>
         </div>
-        <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/40 to-transparent" />
-      </div>
+        <div className="absolute inset-x-0 bottom-0 z-[1] h-1/2 bg-gradient-to-t from-black/40 to-transparent" />
+      </CardMedia>
+      </ViewTransition>
 
       <div className="mt-4 flex items-start justify-between gap-4">
         <div>

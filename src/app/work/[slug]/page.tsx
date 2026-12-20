@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ViewTransition } from "react";
+import { Reveal } from "@/components/Reveal";
 import { VimeoEmbed } from "@/components/VimeoEmbed";
 import { CATEGORY_LABELS, about } from "@/data/siteContent";
 import { getAllProjects, getProjectBySlug, getProjectSlug } from "@/lib/content";
@@ -76,6 +78,7 @@ export default async function ProjectPage({
         {resolved.title}
       </h1>
 
+      <ViewTransition name={`media-${resolved.slug}`} share="media-morph" default="none">
       <div className="mt-12">
         <VimeoEmbed
           vimeoId={resolved.vimeoId}
@@ -84,8 +87,9 @@ export default async function ProjectPage({
           seed={resolved.slug}
         />
       </div>
+      </ViewTransition>
 
-      <div className="mt-12 grid grid-cols-1 gap-12 md:grid-cols-[1fr_280px]">
+      <Reveal className="mt-12 grid grid-cols-1 gap-12 md:grid-cols-[1fr_280px]">
         <p className="max-w-2xl text-lg leading-relaxed text-muted">
           {resolved.description}
         </p>
@@ -100,7 +104,7 @@ export default async function ProjectPage({
             </div>
           ))}
         </dl>
-      </div>
+      </Reveal>
     </div>
   );
 }

@@ -41,6 +41,12 @@ const nextConfig: NextConfig = {
   // Removes the "X-Powered-By: Next.js" response header, which otherwise
   // advertises the exact framework to anyone fingerprinting the stack.
   poweredByHeader: false,
+  experimental: {
+    // Lets React's <ViewTransition> animate route changes (page crossfade,
+    // and the card thumbnail morphing into the video on a project page).
+    // Browsers without the View Transitions API just navigate as before.
+    viewTransition: true,
+  },
   images: {
     qualities: [75, 90],
     remotePatterns: [

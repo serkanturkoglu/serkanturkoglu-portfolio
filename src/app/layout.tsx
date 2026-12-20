@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { ViewTransition } from "react";
 import { Archivo, Inter } from "next/font/google";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -65,7 +66,10 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col bg-background text-foreground">
         <SiteHeader />
-        <main className="flex-1">{children}</main>
+        <main className="flex-1">
+          {/* Route changes crossfade; the header and footer stay put. */}
+          <ViewTransition default="page-fade">{children}</ViewTransition>
+        </main>
         <SiteFooter />
       </body>
     </html>

@@ -86,9 +86,18 @@ export function WorkGrid({ projects }: { projects: ResolvedProject[] }) {
           No projects in this category yet.
         </p>
       ) : (
-        <div className="grid grid-cols-1 gap-x-8 gap-y-14 pt-12 sm:grid-cols-2 lg:grid-cols-3">
-          {filtered.map((project) => (
-            <ProjectCard key={project.slug} project={project} />
+        <div
+          key={filter}
+          className="grid grid-cols-1 gap-x-8 gap-y-14 pt-12 sm:grid-cols-2 lg:grid-cols-3"
+        >
+          {filtered.map((project, index) => (
+            <div
+              key={project.slug}
+              className="grid-enter"
+              style={{ "--i": Math.min(index, 11) } as React.CSSProperties}
+            >
+              <ProjectCard project={project} />
+            </div>
           ))}
         </div>
       )}

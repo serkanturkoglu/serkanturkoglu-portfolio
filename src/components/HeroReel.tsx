@@ -3,11 +3,15 @@
 import Player from "@vimeo/player";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import type { HighlightClip } from "@/lib/highlight-clips";
+import { arrangeClips, type HighlightClip } from "@/lib/highlight-clips";
 
-const CLIP_DURATION_MS = 6000;
-const FADE_MS = 500;
-const SDK_CALL_TIMEOUT_MS = 2500;
+/** How long each clip stays on screen once it is playing. */
+const CLIP_DURATION_MS = 6500;
+/** Crossfade between two clips (keep in sync with the CSS duration below). */
+const CROSSFADE_MS = 1000;
+const SDK_CALL_TIMEOUT_MS = 4000;
+/** How long a clip may take to actually start moving before it is skipped. */
+const START_TIMEOUT_MS = 5000;
 
 /**
  * The Vimeo Player SDK's command promises (play/ready/setCurrentTime) can
@@ -17,161 +21,229 @@ const SDK_CALL_TIMEOUT_MS = 2500;
  */
 function withTimeout<T>(promise: Promise<T>, ms = SDK_CALL_TIMEOUT_MS): Promise<T | undefined> {
   return Promise.race([
-    promise,
+    promise.catch(() => undefined),
     new Promise<undefined>((resolve) => setTimeout(() => resolve(undefined), ms)),
   ]);
 }
 
-/** Fisher-Yates — gives each page load a different playback order. */
-function shuffle<T>(list: T[]): T[] {
-  const copy = [...list];
-  for (let i = copy.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [copy[i], copy[j]] = [copy[j], copy[i]];
-  }
-  return copy;
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+interface Slot {
+  player: Player | null;
+  clip: HighlightClip | null;
+  /** Video width / height, used to size the iframe so it always covers the hero. */
+  ratio: number;
 }
 
 /**
  * Full-bleed hero background that cycles through a short mid-clip of each
- * featured project — a self-assembling showreel. Add a `vimeoUrl` to a
- * featured project in projects.ts and it joins the rotation automatically.
- * With no linked videos yet, this just renders the grain/gradient
- * placeholder below.
+ * showreel project.
  *
- * Each clip gets a fresh Player instance rather than `loadVideo()`-ing a
- * new id into the existing one — swapping ids on a live instance was
- * unreliable about re-checking embed permissions, so recreating per clip
- * (every few seconds, not performance-sensitive) is the safer path.
+ * Why two players: creating a fresh Vimeo player for every clip meant each
+ * cut showed the new player loading, seeking and buffering on screen — the
+ * stutter visitors saw. Now two players take turns: while one is on screen
+ * the next clip loads, seeks and buffers in the hidden one, and the cut only
+ * happens once that clip is actually playing, as a crossfade.
  */
 export function HeroReel({ clips }: { clips: HighlightClip[] }) {
   const rootRef = useRef<HTMLDivElement>(null);
-  const mountRef = useRef<HTMLDivElement>(null);
-  const playerRef = useRef<Player | null>(null);
-  const indexRef = useRef(0);
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const mountRefs = [useRef<HTMLDivElement>(null), useRef<HTMLDivElement>(null)];
+  const slotsRef = useRef<Slot[]>([
+    { player: null, clip: null, ratio: 16 / 9 },
+    { player: null, clip: null, ratio: 16 / 9 },
+  ]);
   const userPausedRef = useRef(false);
 
-  const [ready, setReady] = useState(false);
-  const [visible, setVisible] = useState(true);
+  const [active, setActive] = useState<0 | 1 | null>(null);
+  const [sizes, setSizes] = useState<{ w: number; h: number }[]>([
+    { w: 0, h: 0 },
+    { w: 0, h: 0 },
+  ]);
   const [playing, setPlaying] = useState(true);
 
   useEffect(() => {
     const root = rootRef.current;
-    const mount = mountRef.current;
-    if (!root || !mount || clips.length === 0) return;
+    const mounts = [mountRefs[0].current, mountRefs[1].current];
+    if (!root || !mounts[0] || !mounts[1] || clips.length === 0) return;
 
-    // The hero reel is muted, ambient background footage with its own
-    // visible play/pause control — unlike flashing or rapid UI motion, we
-    // play it regardless of prefers-reduced-motion so the feature actually
-    // shows up for visitors who have that OS setting on.
+    // Visitors who asked their device to save data get the still poster only.
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    if (connection?.saveData) return;
 
-    // Shuffled once per page load so the rotation order isn't the same
-    // every visit. The poster image (first paint, before this runs) still
-    // shows clips[0] — a one-time mismatch on the very first clip that
-    // resolves itself the moment the player fades in.
-    const order = shuffle(clips);
-
+    const order = arrangeClips(clips);
+    const slots = slotsRef.current;
+    const quality = window.innerWidth * (window.devicePixelRatio || 1) >= 1600 ? "1080p" : "720p";
     let destroyed = false;
-    let skipping = false;
+    let cursor = 0;
+    let current: 0 | 1 | null = null;
 
-    // Only the manual play/pause button stops the reel — it no longer
-    // pauses itself when scrolled off-screen or when the tab loses focus,
-    // since the brief auto-pause/resume read as the video "stopping".
-    function isPaused() {
-      return userPausedRef.current;
+    function coverSize(ratio: number) {
+      const w = root!.clientWidth;
+      const h = root!.clientHeight;
+      const width = Math.max(w, h * ratio);
+      return { w: Math.ceil(width) + 2, h: Math.ceil(width / ratio) + 2 };
     }
 
-    // If a clip turns out to be domain-restricted or removed, Vimeo's own
-    // iframe shows a "Sorry, this video cannot be played" message — our
-    // try/catch below can't suppress that. Jumping to the next clip right
-    // away keeps it on screen for a moment instead of the full clip
-    // duration.
-    function handleClipError() {
-      if (destroyed || skipping) return;
-      skipping = true;
-      if (timerRef.current) clearTimeout(timerRef.current);
-      advance().finally(() => {
-        skipping = false;
-      });
+    function resize() {
+      setSizes([coverSize(slots[0].ratio), coverSize(slots[1].ratio)]);
     }
 
-    async function mountClip(clip: HighlightClip) {
-      const player = new Player(mount!, {
-        id: clip.vimeoId,
-        autoplay: !isPaused(),
+    const observer = new ResizeObserver(resize);
+    observer.observe(root);
+
+    function nextClip() {
+      const clip = order[cursor % order.length];
+      cursor += 1;
+      return clip;
+    }
+
+    /** Loads a clip into a hidden slot and seeks to its start, without playing. */
+    async function prepare(index: 0 | 1, clip: HighlightClip): Promise<boolean> {
+      const slot = slots[index];
+      if (slot.player) await withTimeout(slot.player.destroy());
+      mounts[index]!.innerHTML = "";
+
+      const player = new Player(mounts[index]!, {
+        url: clip.vimeoHash
+          ? `https://player.vimeo.com/video/${clip.vimeoId}?h=${clip.vimeoHash}`
+          : `https://player.vimeo.com/video/${clip.vimeoId}`,
+        autoplay: false,
+        autopause: false,
         muted: true,
-        loop: false,
+        loop: true,
         controls: false,
         title: false,
         byline: false,
         portrait: false,
         dnt: true,
-        responsive: true,
+        playsinline: true,
+        quality,
       });
-      player.on("error", handleClipError);
-      playerRef.current = player;
+      slot.player = player;
+      slot.clip = clip;
 
-      try {
-        await withTimeout(player.ready());
-        await withTimeout(player.setCurrentTime(clip.start));
-        // Playback is already driven by the `autoplay` option above —
-        // calling .play() again here was observed to hang indefinitely on
-        // some clip swaps (an autoplay-policy / postMessage ack edge
-        // case), so we don't double up on it.
-      } catch {
-        // Domain-restricted or removed clips just get skipped on the
-        // next rotation instead of breaking the showreel.
+      let failed = false;
+      player.on("error", () => {
+        failed = true;
+      });
+
+      const isReady = await withTimeout(player.ready().then(() => true));
+      if (destroyed || failed || !isReady) return false;
+
+      const [width, height] = await Promise.all([
+        withTimeout(player.getVideoWidth()),
+        withTimeout(player.getVideoHeight()),
+      ]);
+      if (width && height) {
+        slot.ratio = width / height;
+        resize();
       }
-      if (!destroyed) setReady(true);
+      await withTimeout(player.setCurrentTime(clip.start));
+      return !destroyed && !failed;
     }
 
-    mountClip(order[0]);
-
-    function scheduleNext() {
-      timerRef.current = setTimeout(advance, CLIP_DURATION_MS);
+    /** Starts a prepared slot and resolves once frames are really moving. */
+    async function startPlaying(index: 0 | 1): Promise<boolean> {
+      const player = slots[index].player;
+      if (!player) return false;
+      const moving = new Promise<boolean>((resolve) => {
+        let firstTime: number | null = null;
+        const onTime = (data: { seconds: number }) => {
+          if (firstTime === null) firstTime = data.seconds;
+          else if (data.seconds > firstTime + 0.15) {
+            player.off("timeupdate", onTime);
+            resolve(true);
+          }
+        };
+        player.on("timeupdate", onTime);
+        setTimeout(() => {
+          player.off("timeupdate", onTime);
+          resolve(false);
+        }, START_TIMEOUT_MS);
+      });
+      player.play().catch(() => undefined);
+      return moving;
     }
 
-    async function advance() {
-      if (destroyed || order.length < 2) {
-        scheduleNext();
-        return;
+    /** Fills a hidden slot with the next clip that loads, skipping broken ones. */
+    async function fill(index: 0 | 1) {
+      for (let attempt = 0; attempt < order.length && !destroyed; attempt++) {
+        if (await prepare(index, nextClip())) return true;
       }
-      if (isPaused()) {
-        scheduleNext();
-        return;
-      }
+      return false;
+    }
 
-      setVisible(false);
-      await new Promise((resolve) => setTimeout(resolve, FADE_MS));
+    async function run() {
+      if (!(await fill(0)) || destroyed) return;
+      let showing: 0 | 1 = 0;
+      // First clip: only reveal it (over the poster) once it is playing.
+      if (!(await startPlaying(0))) {
+        if (!(await fill(0)) || destroyed) return;
+        await startPlaying(0);
+      }
       if (destroyed) return;
+      current = 0;
+      setActive(0);
+      if (order.length < 2) return;
 
-      const previous = playerRef.current;
-      if (previous) await previous.destroy().catch(() => undefined);
+      let preparing = fill(1);
+      while (!destroyed) {
+        await wait(CLIP_DURATION_MS);
+        while (!destroyed && (userPausedRef.current || document.hidden)) await wait(400);
+        if (destroyed) return;
 
-      indexRef.current = (indexRef.current + 1) % order.length;
-      await mountClip(order[indexRef.current]);
+        const next: 0 | 1 = showing === 0 ? 1 : 0;
+        const ok = (await preparing) && (await startPlaying(next));
+        if (destroyed) return;
+        if (!ok) {
+          // That clip would not start in time — keep the current one on
+          // screen and try the following clip instead.
+          preparing = fill(next);
+          continue;
+        }
 
-      if (!destroyed) setVisible(true);
-      scheduleNext();
+        current = next;
+        setActive(next);
+        const previous = showing;
+        showing = next;
+        await wait(CROSSFADE_MS + 100);
+        if (destroyed) return;
+        slots[previous].player?.pause().catch(() => undefined);
+        preparing = fill(previous);
+      }
     }
 
-    scheduleNext();
+    function onVisibility() {
+      if (current === null) return;
+      const player = slots[current].player;
+      if (document.hidden) player?.pause().catch(() => undefined);
+      else if (!userPausedRef.current) player?.play().catch(() => undefined);
+    }
+    document.addEventListener("visibilitychange", onVisibility);
+
+    resize();
+    run();
 
     return () => {
       destroyed = true;
-      if (timerRef.current) clearTimeout(timerRef.current);
-      playerRef.current?.destroy().catch(() => undefined);
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", onVisibility);
+      for (const slot of slots) {
+        slot.player?.destroy().catch(() => undefined);
+        slot.player = null;
+      }
     };
+    // mountRefs are stable refs created on every render; clips drive the effect.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [clips]);
 
   function togglePlayback() {
-    const player = playerRef.current;
-    if (!player) return;
+    if (active === null) return;
+    const player = slotsRef.current[active].player;
     userPausedRef.current = !userPausedRef.current;
     setPlaying(!userPausedRef.current);
-    if (userPausedRef.current) player.pause().catch(() => undefined);
-    else player.play().catch(() => undefined);
+    if (userPausedRef.current) player?.pause().catch(() => undefined);
+    else player?.play().catch(() => undefined);
   }
 
   const posterUrl = clips[0]?.thumbnailUrl;
@@ -196,32 +268,40 @@ export function HeroReel({ clips }: { clips: HighlightClip[] }) {
               priority
               quality={90}
               sizes="100vw"
-              className="object-cover"
+              className={`hero-poster object-cover transition-opacity duration-1000 ease-out ${
+                active === null ? "opacity-100" : "opacity-0"
+              }`}
             />
           )}
-          <div
-            className={`absolute inset-0 transition-opacity duration-500 ease-out ${
-              ready && visible ? "opacity-100" : "opacity-0"
-            }`}
-          >
+          {[0, 1].map((index) => (
             <div
-              ref={mountRef}
-              className="absolute left-1/2 top-1/2 h-[56.25vw] w-[100vw] min-h-[100vh] min-w-[177.78vh] -translate-x-1/2 -translate-y-1/2"
-            />
-          </div>
+              key={index}
+              aria-hidden="true"
+              className={`hero-slot pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 transition-opacity ease-in-out ${
+                active === index ? "z-[1] opacity-100" : "z-0 opacity-0"
+              }`}
+              style={{
+                width: sizes[index].w || "100%",
+                height: sizes[index].h || "100%",
+                transitionDuration: `${CROSSFADE_MS}ms`,
+              }}
+            >
+              <div ref={mountRefs[index]} className="h-full w-full" />
+            </div>
+          ))}
         </>
       )}
 
-      <span className="grain" />
-      <div className="absolute inset-0 bg-black/30" />
-      <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-black/35 to-background" />
+      <span className="grain z-[2]" />
+      <div className="absolute inset-0 z-[2] bg-black/30" />
+      <div className="absolute inset-0 z-[2] bg-gradient-to-b from-black/20 via-black/35 to-background" />
 
-      {ready && (
+      {active !== null && (
         <button
           type="button"
           onClick={togglePlayback}
           aria-label={playing ? "Pause showreel" : "Play showreel"}
-          className="absolute bottom-6 right-6 flex h-11 w-11 items-center justify-center rounded-full border border-foreground/25 text-foreground/80 backdrop-blur-sm transition-all duration-200 hover:border-foreground/60 active:scale-90 md:bottom-10 md:right-10"
+          className="absolute bottom-6 right-6 z-[3] flex h-11 w-11 items-center justify-center rounded-full border border-foreground/25 text-foreground/80 backdrop-blur-sm transition-all duration-200 hover:border-foreground/60 active:scale-90 md:bottom-10 md:right-10"
         >
           {playing ? (
             <svg viewBox="0 0 24 24" className="h-4 w-4 fill-current" aria-hidden="true">
