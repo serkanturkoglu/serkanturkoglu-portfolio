@@ -117,13 +117,6 @@ body {
    ------------------------------------------------------------------------ */
 
 /* Vimeo iframes inside card previews fill their box. */
-.card-preview iframe {
-  display: block;
-  width: 100% !important;
-  height: 100% !important;
-  border: 0;
-}
-
 /* The site declares itself dark; an embedded player that does not would be
    given an opaque white backdrop by the browser until its video paints.
    Keeping embeds on the light scheme leaves them transparent instead. */
