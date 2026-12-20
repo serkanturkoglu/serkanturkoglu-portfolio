@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from "react";
  * site itself as a plain looping video. One file, cut in advance, means no
  * player to load between clips and nothing that can stall mid-cut.
  *
- * Two sizes are kept: a lighter 720p file for phones and small screens and a
+ * Two sizes are kept: a lighter 960×540 file for phones and small screens and a
  * 1600px file for larger screens. The right one is picked once on load, so
  * only one is ever downloaded. Visitors whose device asks to save data see the
  * still poster only.
