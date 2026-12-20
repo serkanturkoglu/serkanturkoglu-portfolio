@@ -66,7 +66,9 @@ export function CardMedia({
         let first: number | null = null;
         player.on("timeupdate", ({ seconds }: { seconds: number }) => {
           if (first === null) first = seconds;
-          else if (seconds > first + 0.1 && !cancelled) setShowing(true);
+          // Shown only after frames have really advanced for a moment, so
+          // neither a loading player nor a blank first frame is ever seen.
+          else if (seconds > first + 0.35 && !cancelled) setShowing(true);
         });
         await player.play();
       } catch {
