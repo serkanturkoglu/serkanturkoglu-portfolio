@@ -60,7 +60,7 @@ export function HeroReel() {
   return (
     <div className="absolute inset-0 overflow-hidden bg-background">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={POSTER} alt="" className="absolute inset-0 h-full w-full object-cover" fetchPriority="high" />
+      <img src={POSTER} alt="" className="absolute inset-0 h-full w-full object-cover object-[50%_35%]" fetchPriority="high" />
       {src && (
         <video
           ref={videoRef}
@@ -73,7 +73,7 @@ export function HeroReel() {
           preload="auto"
           aria-hidden="true"
           onPlaying={() => setVisible(true)}
-          className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ease-out ${
+          className={`absolute inset-0 h-full w-full object-cover object-[50%_35%] transition-opacity duration-700 ease-out ${
             visible ? "opacity-100" : "opacity-0"
           }`}
         />
