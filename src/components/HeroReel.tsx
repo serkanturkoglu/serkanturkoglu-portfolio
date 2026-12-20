@@ -23,7 +23,6 @@ export function HeroReel() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [src, setSrc] = useState<string | null>(null);
   const [visible, setVisible] = useState(false);
-  const [playing, setPlaying] = useState(true);
 
   useEffect(() => {
     const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
@@ -34,35 +33,29 @@ export function HeroReel() {
     setSrc(large ? LARGE : SMALL);
   }, []);
 
+  // The reel never stops: there is no pause control, and if the browser
+  // pauses it (autoplay refused, low-power mode, returning to the tab) it is
+  // started again at the next chance.
   useEffect(() => {
     const video = videoRef.current;
     if (!video || !src) return;
-    // Visitors who ask their device for reduced motion get the still poster
-    // and can start the reel themselves with the button.
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      video.pause();
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setPlaying(false);
-      return;
-    }
-    video.play().catch(() => {
-      // Autoplay refused (e.g. low-power mode): the poster stays and the
-      // button lets the visitor start it.
-      setPlaying(false);
-    });
+    const play = () => {
+      if (!document.hidden && video.paused) video.play().catch(() => undefined);
+    };
+    play();
+    video.addEventListener("pause", play);
+    document.addEventListener("visibilitychange", play);
+    window.addEventListener("pointerdown", play, { passive: true });
+    window.addEventListener("touchstart", play, { passive: true });
+    window.addEventListener("scroll", play, { passive: true });
+    return () => {
+      video.removeEventListener("pause", play);
+      document.removeEventListener("visibilitychange", play);
+      window.removeEventListener("pointerdown", play);
+      window.removeEventListener("touchstart", play);
+      window.removeEventListener("scroll", play);
+    };
   }, [src]);
-
-  function togglePlayback() {
-    const video = videoRef.current;
-    if (!video) return;
-    if (video.paused) {
-      video.play().catch(() => undefined);
-      setPlaying(true);
-    } else {
-      video.pause();
-      setPlaying(false);
-    }
-  }
 
   return (
     <div className="absolute inset-0 overflow-hidden bg-background">
@@ -76,6 +69,7 @@ export function HeroReel() {
           muted
           loop
           playsInline
+          autoPlay
           preload="auto"
           aria-hidden="true"
           onPlaying={() => setVisible(true)}
@@ -88,25 +82,6 @@ export function HeroReel() {
       <span className="grain" />
       <div className="absolute inset-0 bg-black/30" />
       <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-black/35 to-background" />
-
-      {src && (
-        <button
-          type="button"
-          onClick={togglePlayback}
-          aria-label={playing ? "Pause showreel" : "Play showreel"}
-          className="absolute bottom-6 right-6 flex h-11 w-11 items-center justify-center rounded-full border border-foreground/25 text-foreground/80 backdrop-blur-sm transition-all duration-200 hover:border-foreground/60 active:scale-90 md:bottom-10 md:right-10"
-        >
-          {playing ? (
-            <svg viewBox="0 0 24 24" className="h-4 w-4 fill-current" aria-hidden="true">
-              <path d="M6 5h4v14H6zm8 0h4v14h-4z" />
-            </svg>
-          ) : (
-            <svg viewBox="0 0 24 24" className="h-4 w-4 translate-x-px fill-current" aria-hidden="true">
-              <path d="M8 5v14l11-7z" />
-            </svg>
-          )}
-        </button>
-      )}
     </div>
   );
 }

@@ -77,11 +77,6 @@ export default async function HomePage() {
             </Link>
           </div>
         </div>
-
-        <div className="scroll-cue pointer-events-none absolute bottom-6 left-1/2 z-10 hidden -translate-x-1/2 flex-col items-center gap-3 md:flex" aria-hidden="true">
-          <span className="text-[10px] uppercase tracking-[0.3em] text-muted">Scroll</span>
-          <span className="scroll-cue-line" />
-        </div>
       </HeroSection>
 
       <section className="mx-auto max-w-6xl px-6 py-24 md:px-10 md:py-32">
