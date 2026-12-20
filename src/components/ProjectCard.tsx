@@ -10,6 +10,7 @@ export function ProjectCard({ project }: { project: ResolvedProject }) {
   return (
     <Link
       href={`/work/${project.slug}`}
+      data-cursor="Play"
       className="group block transition-transform duration-150 ease-out focus-visible:outline-none active:scale-[0.98]"
     >
       <ViewTransition name={`media-${project.slug}`} share="media-morph" default="none">
@@ -17,7 +18,7 @@ export function ProjectCard({ project }: { project: ResolvedProject }) {
         vimeoId={project.vimeoId}
         vimeoHash={project.vimeoHash}
         durationSeconds={project.durationSeconds}
-        className="relative aspect-[16/10] overflow-hidden rounded-sm"
+        className="card-media relative aspect-[16/10] overflow-hidden rounded-sm"
         style={
           project.thumbnailUrl
             ? undefined
@@ -25,14 +26,16 @@ export function ProjectCard({ project }: { project: ResolvedProject }) {
         }
       >
         {project.thumbnailUrl ? (
+          <div className="card-zoom absolute inset-0">
           <Image
             src={project.thumbnailUrl}
             alt={`${project.title} — ${CATEGORY_LABELS[project.category]}`}
             fill
             quality={90}
             sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-            className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+            className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05]"
           />
+          </div>
         ) : (
           <span className="grain" />
         )}
@@ -51,7 +54,7 @@ export function ProjectCard({ project }: { project: ResolvedProject }) {
       </CardMedia>
       </ViewTransition>
 
-      <div className="mt-4 flex items-start justify-between gap-4">
+      <div className="card-caption mt-4 flex items-start justify-between gap-4">
         <div>
           <h3 className="font-display text-lg font-semibold leading-tight transition-colors duration-200 group-hover:text-foreground">
             {project.title}

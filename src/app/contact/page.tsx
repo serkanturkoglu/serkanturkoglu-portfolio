@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { Reveal } from "@/components/Reveal";
+import { MaskIn } from "@/components/SplitText";
 import { about, contact } from "@/data/siteContent";
 
 const title = `Contact — ${about.name}`;
@@ -20,14 +22,14 @@ export default function ContactPage() {
           Contact
         </p>
         <h1 className="font-display text-4xl font-bold leading-[0.95] md:text-6xl">
-          {contact.heading}
+          <MaskIn delay={120}>{contact.heading}</MaskIn>
         </h1>
-        <p className="mt-6 max-w-md text-sm leading-relaxed text-muted">
+        <p className="intro-rise mt-6 max-w-md text-sm leading-relaxed text-muted" style={{ animationDelay: "350ms" }}>
           {contact.intro}
         </p>
       </div>
 
-      <div className="mt-16 flex flex-col gap-12 border-t border-border pt-12 md:flex-row md:items-start md:justify-between">
+      <Reveal className="mt-16 flex flex-col gap-12 border-t border-border pt-12 md:flex-row md:items-start md:justify-between">
         <a
           href={`mailto:${about.email}`}
           className="font-display text-xl font-semibold leading-tight break-words underline decoration-border-strong underline-offset-8 transition-all duration-200 hover:decoration-foreground active:scale-[0.98] sm:text-3xl md:text-5xl"
@@ -61,7 +63,7 @@ export default function ContactPage() {
             </dd>
           </div>
         </dl>
-      </div>
+      </Reveal>
     </div>
   );
 }

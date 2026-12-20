@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Reveal } from "@/components/Reveal";
 import { about, footer as footerContent } from "@/data/siteContent";
 
 export function SiteFooter() {
@@ -12,9 +13,12 @@ export function SiteFooter() {
             href="/contact"
             className="group inline-block transition-transform duration-150 active:scale-[0.99]"
           >
-            <p className="font-display text-balance text-2xl font-semibold leading-tight transition-colors duration-200 group-hover:text-muted md:max-w-md md:text-3xl">
-              {footerContent.headline}
-            </p>
+            <Reveal variant="mask">
+              <p className="font-display text-balance text-3xl font-semibold leading-tight transition-colors duration-200 group-hover:text-muted md:max-w-xl md:text-5xl">
+                {footerContent.headline}{" "}
+                <span aria-hidden="true" className="inline-block transition-transform duration-300 ease-out group-hover:translate-x-2">→</span>
+              </p>
+            </Reveal>
           </Link>
           <a
             href={`mailto:${about.email}`}
@@ -29,7 +33,7 @@ export function SiteFooter() {
             &copy; {year} {about.name}. {about.location}.
           </span>
 
-          <div className="flex items-center gap-6">
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
             <Link href="/work" className="transition-colors duration-200 hover:text-foreground active:opacity-70">
               Work
             </Link>

@@ -1,10 +1,13 @@
 import Link from "next/link";
 import { HeroReel } from "@/components/HeroReel";
+import { HeroSection } from "@/components/HeroSection";
+import { Marquee } from "@/components/Marquee";
 import { ProjectCard } from "@/components/ProjectCard";
-import { about } from "@/data/siteContent";
+import { Reveal } from "@/components/Reveal";
+import { SplitText } from "@/components/SplitText";
+import { about, clients } from "@/data/siteContent";
 import { getFeaturedProjects } from "@/lib/content";
 import { resolveProjects } from "@/lib/resolve-project";
-import { Reveal } from "@/components/Reveal";
 
 const SELECTED_WORK_COUNT = 3;
 
@@ -14,58 +17,69 @@ export default async function HomePage() {
 
   return (
     <>
-      <section className="relative flex min-h-dvh flex-col justify-end overflow-hidden">
-        <HeroReel />
+      <HeroSection>
+        <div className="hero-media absolute inset-0">
+          <HeroReel />
+        </div>
 
-        <div className="relative z-10 mx-auto w-full max-w-6xl px-6 pb-20 pt-40 md:px-10 md:pb-28">
-          <p className="intro-rise mb-6 text-xs uppercase tracking-[0.2em] text-muted" style={{ animationDelay: "150ms" }}>
+        <div className="hero-content relative z-10 mx-auto w-full max-w-6xl px-6 pb-20 pt-40 md:px-10 md:pb-28">
+          <p className="intro-rise mb-6 text-xs uppercase tracking-[0.2em] text-muted" style={{ animationDelay: "200ms" }}>
             {about.role} — {about.location}
           </p>
           <h1
-            className="intro-rise hero-name-shimmer w-fit font-display font-extrabold uppercase leading-[0.98] tracking-tight drop-shadow-[0_12px_30px_rgba(0,0,0,0.55)]"
-            style={{ fontSize: "var(--text-display)", animationDelay: "300ms" }}
+            className="w-fit font-display font-extrabold uppercase leading-[0.98] tracking-tight drop-shadow-[0_12px_30px_rgba(0,0,0,0.55)]"
+            style={{ fontSize: "var(--text-display)" }}
           >
-            {about.name}
+            <SplitText text={about.name} delay={350} step={40} />
           </h1>
 
-          <div
-            className="intro-rise intro-line mt-10 flex flex-col gap-6 border-t border-border pt-8 md:flex-row md:items-end md:justify-between"
-            style={{ animationDelay: "500ms" }}
-          >
-            <p className="max-w-sm text-sm leading-relaxed text-muted">
+          <div className="intro-line relative mt-10 flex flex-col gap-6 pt-8 md:flex-row md:items-end md:justify-between">
+            <p className="intro-rise max-w-sm text-sm leading-relaxed text-muted" style={{ animationDelay: "1000ms" }}>
               {about.shortBio}
             </p>
             <Link
               href="/work"
-              className="shrink-0 text-xs font-medium uppercase tracking-[0.18em] underline decoration-border-strong underline-offset-8 transition-all duration-200 hover:decoration-foreground active:scale-[0.97]"
+              className="intro-rise link-sweep w-fit shrink-0 text-xs font-medium uppercase tracking-[0.18em]"
+              style={{ animationDelay: "1150ms" }}
             >
               View All Work
             </Link>
           </div>
         </div>
-      </section>
+
+        <div className="scroll-cue pointer-events-none absolute bottom-6 left-1/2 z-10 hidden -translate-x-1/2 flex-col items-center gap-3 md:flex" aria-hidden="true">
+          <span className="text-[10px] uppercase tracking-[0.3em] text-muted">Scroll</span>
+          <span className="scroll-cue-line" />
+        </div>
+      </HeroSection>
+
+      {clients.length > 0 && <Marquee items={clients} label="Clients" />}
 
       <section className="mx-auto max-w-6xl px-6 py-24 md:px-10 md:py-32">
-        <Reveal className="mb-14 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+        <div className="mb-14 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div>
-            <p className="mb-3 text-xs uppercase tracking-[0.2em] text-muted">
-              Selected Work
-            </p>
-            <h2 className="font-display max-w-xl text-3xl font-bold leading-[0.95] md:text-4xl">
-              Bazı Projeler
-            </h2>
+            <Reveal>
+              <p className="mb-3 text-xs uppercase tracking-[0.2em] text-muted">Selected Work</p>
+            </Reveal>
+            <Reveal variant="mask" delay={80}>
+              <h2 className="font-display max-w-xl text-3xl font-bold leading-[0.95] md:text-5xl">
+                Bazı Projeler
+              </h2>
+            </Reveal>
           </div>
-          <Link
-            href="/work"
-            className="shrink-0 text-xs font-medium uppercase tracking-[0.18em] text-muted transition-all duration-200 hover:text-foreground active:scale-[0.97]"
-          >
-            View All Work →
-          </Link>
-        </Reveal>
+          <Reveal delay={160}>
+            <Link
+              href="/work"
+              className="link-arrow shrink-0 text-xs font-medium uppercase tracking-[0.18em] text-muted transition-colors duration-200 hover:text-foreground"
+            >
+              View All Work <span aria-hidden="true">→</span>
+            </Link>
+          </Reveal>
+        </div>
 
         <div className="grid grid-cols-1 gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
           {featured.map((project, index) => (
-            <Reveal key={project.slug} delay={index * 90}>
+            <Reveal key={project.slug} variant="card" delay={index * 110}>
               <ProjectCard project={project} />
             </Reveal>
           ))}

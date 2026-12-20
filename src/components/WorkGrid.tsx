@@ -8,6 +8,7 @@ import {
 } from "@/data/siteContent";
 import type { ResolvedProject } from "@/lib/resolve-project";
 import { ProjectCard } from "@/components/ProjectCard";
+import { Reveal } from "@/components/Reveal";
 
 type Filter = "all" | ProjectCategory;
 
@@ -91,13 +92,9 @@ export function WorkGrid({ projects }: { projects: ResolvedProject[] }) {
           className="grid grid-cols-1 gap-x-8 gap-y-14 pt-12 sm:grid-cols-2 lg:grid-cols-3"
         >
           {filtered.map((project, index) => (
-            <div
-              key={project.slug}
-              className="grid-enter"
-              style={{ "--i": Math.min(index, 11) } as React.CSSProperties}
-            >
+            <Reveal key={project.slug} variant="card" delay={(index % 3) * 110}>
               <ProjectCard project={project} />
-            </div>
+            </Reveal>
           ))}
         </div>
       )}

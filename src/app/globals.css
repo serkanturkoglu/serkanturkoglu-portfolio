@@ -120,7 +120,21 @@ body {
   border: 0;
 }
 
-/* Hero text rises in on first load, line by line. */
+/* ---------- Smooth scroll (Lenis) ---------- */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+
+/* ---------- Hero ---------- */
+
+/* Text rises in on first load. */
 @keyframes intro-rise {
   from {
     opacity: 0;
@@ -135,55 +149,256 @@ body {
   animation: intro-rise 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
-/* Scroll reveal (see components/Reveal.tsx). */
-[data-reveal] {
-  transition:
-    opacity 0.9s cubic-bezier(0.2, 0.7, 0.2, 1),
-    transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+/* Name: each letter rises out of a mask (components/SplitText.tsx). */
+.split-word {
+  display: inline-block;
+  overflow: hidden;
+  padding-bottom: 0.06em;
+  margin-bottom: -0.06em;
+  white-space: nowrap;
 }
-[data-reveal="hidden"] {
-  opacity: 0;
-  transform: translateY(28px);
+.split-char {
+  display: inline-block;
+  animation: split-rise 1.1s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
-
-/* Work grid: cards settle in one after another when a category tab changes. */
-@keyframes grid-enter {
+@keyframes split-rise {
   from {
-    opacity: 0;
-    transform: translateY(16px);
+    transform: translateY(108%) rotate(4deg);
   }
   to {
-    opacity: 1;
     transform: none;
   }
 }
-.grid-enter {
-  animation: grid-enter 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-  animation-delay: calc(var(--i, 0) * 45ms);
+
+/* A heading that slides up out of a mask on page open. */
+.mask-in {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+.mask-in-inner {
+  display: block;
+  animation: split-rise 1.1s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-/* Page transitions (React <ViewTransition>, see app/layout.tsx). */
-@keyframes vt-fade-out {
-  to {
-    opacity: 0;
+/* The rule above the bio draws itself from left to right. */
+.intro-line::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 1px;
+  background: var(--color-border-strong);
+  transform-origin: left;
+  animation: line-draw 1.4s cubic-bezier(0.16, 1, 0.3, 1) 0.8s both;
+}
+@keyframes line-draw {
+  from {
+    transform: scaleX(0);
   }
 }
-@keyframes vt-rise-in {
+
+/* While the hero scrolls away (--hero-p goes 0 → 1, components/HeroSection.tsx)
+   the reel slowly zooms and darkens and the text drifts up faster. */
+.hero-media {
+  transform: scale(calc(1 + var(--hero-p, 0) * 0.12));
+  transform-origin: 50% 60%;
+  will-change: transform;
+}
+.hero-media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: calc(var(--hero-p, 0) * 0.65);
+  pointer-events: none;
+}
+.hero-content {
+  transform: translateY(calc(var(--hero-p, 0) * -140px));
+  opacity: calc(1 - var(--hero-p, 0) * 1.4);
+  will-change: transform, opacity;
+}
+
+/* "Scroll" cue at the bottom of the hero. */
+.scroll-cue {
+  opacity: calc(1 - var(--hero-p, 0) * 6);
+  animation: intro-rise 1s ease 1.6s both;
+}
+.scroll-cue-line {
+  position: relative;
+  display: block;
+  width: 1px;
+  height: 48px;
+  overflow: hidden;
+  background: var(--color-border);
+}
+.scroll-cue-line::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--color-foreground);
+  animation: scroll-cue 2.2s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+@keyframes scroll-cue {
+  0% {
+    transform: translateY(-100%);
+  }
+  60%,
+  100% {
+    transform: translateY(100%);
+  }
+}
+
+/* Links: an underline that sweeps in and out. */
+.link-sweep {
+  position: relative;
+  padding-bottom: 6px;
+}
+.link-sweep::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--color-foreground);
+  transform-origin: right;
+  transform: scaleX(0.35);
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.link-sweep:hover::after {
+  transform-origin: left;
+  transform: scaleX(1);
+}
+.link-arrow span {
+  display: inline-block;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.link-arrow:hover span {
+  transform: translateX(6px);
+}
+
+/* ---------- Clients marquee ---------- */
+.marquee {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 55s linear infinite;
+}
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+.marquee-row {
+  display: flex;
+  flex-shrink: 0;
+}
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* ---------- Scroll reveal (components/Reveal.tsx) ---------- */
+[data-reveal] {
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+/* fade */
+[data-variant="fade"] {
+  transition:
+    opacity 1s var(--ease-out) var(--reveal-delay, 0ms),
+    transform 1.1s var(--ease-out) var(--reveal-delay, 0ms);
+}
+.js [data-variant="fade"][data-reveal="idle"],
+[data-variant="fade"][data-reveal="hidden"] {
+  opacity: 0;
+  transform: translateY(36px);
+}
+/* mask */
+[data-variant="mask"] {
+  overflow: hidden;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+[data-variant="mask"] > * {
+  transition: transform 1.2s var(--ease-out) var(--reveal-delay, 0ms);
+}
+.js [data-variant="mask"][data-reveal="idle"] > *,
+[data-variant="mask"][data-reveal="hidden"] > * {
+  transform: translateY(110%);
+}
+/* card + media: curtain opens upward, the picture settles from a zoom */
+[data-variant="card"] .card-media,
+[data-variant="media"] .card-media {
+  clip-path: inset(0 0 0 0);
+  transition: clip-path 1.3s var(--ease-out) var(--reveal-delay, 0ms);
+}
+[data-variant="card"] .card-zoom,
+[data-variant="media"] .card-zoom {
+  transition: transform 1.8s var(--ease-out) var(--reveal-delay, 0ms);
+}
+[data-variant="card"] .card-caption {
+  transition:
+    opacity 0.9s var(--ease-out) calc(var(--reveal-delay, 0ms) + 250ms),
+    transform 1s var(--ease-out) calc(var(--reveal-delay, 0ms) + 250ms);
+}
+.js [data-variant="card"][data-reveal="idle"] .card-media,
+[data-variant="card"][data-reveal="hidden"] .card-media,
+.js [data-variant="media"][data-reveal="idle"] .card-media,
+[data-variant="media"][data-reveal="hidden"] .card-media {
+  clip-path: inset(100% 0 0 0);
+}
+.js [data-variant="card"][data-reveal="idle"] .card-zoom,
+[data-variant="card"][data-reveal="hidden"] .card-zoom,
+.js [data-variant="media"][data-reveal="idle"] .card-zoom,
+[data-variant="media"][data-reveal="hidden"] .card-zoom {
+  transform: scale(1.22);
+}
+.js [data-variant="card"][data-reveal="idle"] .card-caption,
+[data-variant="card"][data-reveal="hidden"] .card-caption {
+  opacity: 0;
+  transform: translateY(16px);
+}
+/* Failsafe: if the page's script never runs, show everything after 2.5s. */
+.js [data-reveal="idle"],
+.js [data-reveal="idle"] * {
+  animation: reveal-failsafe 0s linear 2.5s forwards;
+}
+@keyframes reveal-failsafe {
+  to {
+    opacity: 1;
+    transform: none;
+    clip-path: none;
+  }
+}
+
+/* Page transitions (React <ViewTransition>, see app/layout.tsx):
+   the old page sinks and fades, the new one rises in. */
+@keyframes vt-out {
+  to {
+    opacity: 0;
+    transform: translateY(-24px) scale(0.985);
+  }
+}
+@keyframes vt-in {
   from {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translateY(48px);
   }
 }
 ::view-transition-old(.page-fade) {
-  animation: vt-fade-out 180ms ease-in both;
+  animation: vt-out 260ms cubic-bezier(0.7, 0, 0.84, 0) both;
 }
 ::view-transition-new(.page-fade) {
-  animation: vt-rise-in 360ms cubic-bezier(0.2, 0.7, 0.2, 1) 90ms both;
+  animation: vt-in 700ms cubic-bezier(0.16, 1, 0.3, 1) 160ms both;
 }
 /* Card thumbnail morphing into the project video. */
 ::view-transition-group(.media-morph) {
-  animation-duration: 560ms;
-  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+  animation-duration: 700ms;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
 }
 ::view-transition-image-pair(.media-morph) {
   isolation: isolate;
@@ -191,14 +406,32 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .intro-rise,
-  .grid-enter {
+  .split-char,
+  .mask-in-inner,
+  .scroll-cue,
+  .scroll-cue-line::after,
+  .intro-line::before,
+  .marquee-track {
     animation: none;
   }
-  [data-reveal],
-  [data-reveal="hidden"] {
-    opacity: 1;
+  .hero-media,
+  .hero-content {
     transform: none;
-    transition: none;
+    opacity: 1;
+  }
+  .marquee-track {
+    flex-wrap: wrap;
+    width: auto;
+  }
+  .marquee-row:last-child {
+    display: none;
+  }
+  [data-reveal],
+  [data-reveal] * {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+    transition: none !important;
   }
   ::view-transition-group(*),
   ::view-transition-old(*),

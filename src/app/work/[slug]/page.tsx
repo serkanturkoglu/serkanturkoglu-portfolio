@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ViewTransition } from "react";
 import { Reveal } from "@/components/Reveal";
+import { MaskIn } from "@/components/SplitText";
 import { VimeoEmbed } from "@/components/VimeoEmbed";
 import { CATEGORY_LABELS, about } from "@/data/siteContent";
 import { getAllProjects, getProjectBySlug, getProjectSlug } from "@/lib/content";
@@ -75,7 +76,7 @@ export default async function ProjectPage({
       </Link>
 
       <h1 className="font-display max-w-3xl text-3xl font-bold leading-[1.05] sm:text-4xl sm:leading-[0.95] md:text-6xl">
-        {resolved.title}
+        <MaskIn delay={100}>{resolved.title}</MaskIn>
       </h1>
 
       <ViewTransition name={`media-${resolved.slug}`} share="media-morph" default="none">
