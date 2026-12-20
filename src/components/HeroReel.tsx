@@ -37,6 +37,14 @@ export function HeroReel() {
   useEffect(() => {
     const video = videoRef.current;
     if (!video || !src) return;
+    // Visitors who ask their device for reduced motion get the still poster
+    // and can start the reel themselves with the button.
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      video.pause();
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setPlaying(false);
+      return;
+    }
     video.play().catch(() => {
       // Autoplay refused (e.g. low-power mode): the poster stays and the
       // button lets the visitor start it.
@@ -68,7 +76,6 @@ export function HeroReel() {
           muted
           loop
           playsInline
-          autoPlay
           preload="auto"
           aria-hidden="true"
           onPlaying={() => setVisible(true)}

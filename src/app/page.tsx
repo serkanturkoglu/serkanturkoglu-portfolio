@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { HeroReel } from "@/components/HeroReel";
+import { JsonLd } from "@/components/JsonLd";
 import { HeroSection } from "@/components/HeroSection";
-import { Marquee } from "@/components/Marquee";
 import { ProjectCard } from "@/components/ProjectCard";
 import { Reveal } from "@/components/Reveal";
 import { SplitText } from "@/components/SplitText";
-import { about, clients } from "@/data/siteContent";
+import { about } from "@/data/siteContent";
+import { SITE_URL } from "@/lib/site-url";
 import { getFeaturedProjects } from "@/lib/content";
 import { resolveProjects } from "@/lib/resolve-project";
 
@@ -17,9 +18,39 @@ export default async function HomePage() {
 
   return (
     <>
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "Person",
+              "@id": `${SITE_URL}/#person`,
+              name: about.name,
+              jobTitle: about.role,
+              description: about.shortBio,
+              url: SITE_URL,
+              image: `${SITE_URL}/images/profile.jpg`,
+              email: about.email,
+              sameAs: about.socials.map((social) => social.href),
+            },
+            {
+              "@type": "WebSite",
+              "@id": `${SITE_URL}/#website`,
+              url: SITE_URL,
+              name: about.name,
+              publisher: { "@id": `${SITE_URL}/#person` },
+            },
+          ],
+        }}
+      />
       <HeroSection>
-        <div className="hero-media absolute inset-0">
-          <HeroReel />
+        {/* hero-frame: pulls the reel into a framed screen while the hero
+            scrolls away. hero-media: opens like a cinema letterbox on the
+            first visit of a session, then zooms and darkens on scroll. */}
+        <div className="hero-frame absolute inset-0">
+          <div className="hero-media absolute inset-0">
+            <HeroReel />
+          </div>
         </div>
 
         <div className="hero-content relative z-10 mx-auto w-full max-w-6xl px-6 pb-20 pt-40 md:px-10 md:pb-28">
@@ -52,8 +83,6 @@ export default async function HomePage() {
           <span className="scroll-cue-line" />
         </div>
       </HeroSection>
-
-      {clients.length > 0 && <Marquee items={clients} label="Clients" />}
 
       <section className="mx-auto max-w-6xl px-6 py-24 md:px-10 md:py-32">
         <div className="mb-14 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">

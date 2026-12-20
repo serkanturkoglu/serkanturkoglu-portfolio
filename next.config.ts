@@ -48,6 +48,8 @@ const nextConfig: NextConfig = {
     viewTransition: true,
   },
   images: {
+    // AVIF first (smaller files at the same quality), WebP as the fallback.
+    formats: ["image/avif", "image/webp"],
     qualities: [75, 90],
     remotePatterns: [
       {
@@ -61,6 +63,16 @@ const nextConfig: NextConfig = {
       {
         source: "/(.*)",
         headers: securityHeaders,
+      },
+      {
+        // The showreel files are large and change rarely: browsers keep them
+        // for a day and may show the kept copy for up to a week while they
+        // quietly check for a new one. A replaced reel reaches returning
+        // visitors within a day.
+        source: "/showreel/:file*",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" },
+        ],
       },
     ];
   },

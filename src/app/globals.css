@@ -205,6 +205,35 @@ html.lenis body {
   transform-origin: 50% 60%;
   will-change: transform;
 }
+
+/* First visit of a session: the reel opens like a cinema screen. A thin
+   slit widens into a 2.39:1 letterbox band, holds for a beat while the name
+   rises, then the bars slide away to the full frame. */
+.hero-media {
+  animation: hero-letterbox 2.3s cubic-bezier(0.76, 0, 0.24, 1) 0.05s both;
+}
+.intro-seen .hero-media {
+  animation: none;
+}
+@keyframes hero-letterbox {
+  0% {
+    clip-path: inset(50% 0 50% 0);
+  }
+  38%,
+  58% {
+    clip-path: inset(max(0%, calc(50% - 20.9vw)) 0 max(0%, calc(50% - 20.9vw)) 0);
+  }
+  100% {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* While the hero scrolls away the reel recedes into a framed screen. */
+.hero-frame {
+  clip-path: inset(
+    calc(var(--hero-p, 0) * 7%) calc(var(--hero-p, 0) * 5%) round calc(var(--hero-p, 0) * 18px)
+  );
+}
 .hero-media::after {
   content: "";
   position: absolute;
@@ -278,28 +307,11 @@ html.lenis body {
   transform: translateX(6px);
 }
 
-/* ---------- Clients marquee ---------- */
-.marquee {
-  overflow: hidden;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-}
-.marquee-track {
-  display: flex;
-  width: max-content;
-  animation: marquee 55s linear infinite;
-}
-.marquee:hover .marquee-track {
-  animation-play-state: paused;
-}
-.marquee-row {
-  display: flex;
-  flex-shrink: 0;
-}
-@keyframes marquee {
-  to {
-    transform: translateX(-50%);
-  }
+/* ---------- Work tabs: the underline slides to the chosen tab ---------- */
+.tab-indicator {
+  transition:
+    transform 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.3s ease;
 }
 
 /* ---------- Scroll reveal (components/Reveal.tsx) ---------- */
@@ -362,6 +374,30 @@ html.lenis body {
   opacity: 0;
   transform: translateY(16px);
 }
+/* Inside each frame the picture drifts a little slower than the page, as if
+   the frame were a window onto a deeper image. Driven by the browser's own
+   scroll timeline, so no script runs per frame; browsers without scroll
+   timelines simply keep the still framing. */
+@keyframes card-parallax {
+  from {
+    translate: 0 -6%;
+  }
+  to {
+    translate: 0 6%;
+  }
+}
+@supports (animation-timeline: view()) {
+  /* The frame itself is the thing being watched as it crosses the screen
+     (it clips its content, so the picture inside cannot be watched directly). */
+  .card-media {
+    view-timeline-name: --card-frame;
+  }
+  .card-parallax {
+    animation: card-parallax linear both;
+    animation-timeline: --card-frame;
+  }
+}
+
 /* Failsafe: if the page's script never runs, show everything after 2.5s. */
 .js [data-reveal="idle"],
 .js [data-reveal="idle"] * {
@@ -402,6 +438,13 @@ html.lenis body {
 }
 ::view-transition-image-pair(.media-morph) {
   isolation: isolate;
+  animation: via-blur 700ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+/* A touch of blur mid-flight hides the stretch while the still becomes the player. */
+@keyframes via-blur {
+  30% {
+    filter: blur(4px);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -410,8 +453,7 @@ html.lenis body {
   .mask-in-inner,
   .scroll-cue,
   .scroll-cue-line::after,
-  .intro-line::before,
-  .marquee-track {
+  .intro-line::before {
     animation: none;
   }
   .hero-media,
@@ -419,12 +461,15 @@ html.lenis body {
     transform: none;
     opacity: 1;
   }
-  .marquee-track {
-    flex-wrap: wrap;
-    width: auto;
+  .hero-media,
+  .card-parallax {
+    animation: none !important;
   }
-  .marquee-row:last-child {
-    display: none;
+  .hero-frame {
+    clip-path: none;
+  }
+  .tab-indicator {
+    transition: none !important;
   }
   [data-reveal],
   [data-reveal] * {

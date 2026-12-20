@@ -88,27 +88,6 @@ export const contact = {
 };
 
 // ----------------------------------------------------------------------------
-// CLIENTS — ana sayfada yavaşça akan marka/şirket şeridi
-// Sıra ve isimler buradan değiştirilebilir; şeridi kaldırmak için listeyi boşaltın.
-// ----------------------------------------------------------------------------
-export const clients: string[] = [
-  "Spotify",
-  "Mercedes-Benz",
-  "Puma",
-  "Schwarzkopf",
-  "Rapkology",
-  "VOID",
-  "13th Society",
-  "CRAVERS",
-  "1OF1 Music",
-  "Tizz Music",
-  "Neef Social",
-  "MB Müzik Bankası",
-  "KNGL Music",
-  "Kodaflowa",
-];
-
-// ----------------------------------------------------------------------------
 // FOOTER — site altlığındaki metinler
 // ----------------------------------------------------------------------------
 export const footer = {

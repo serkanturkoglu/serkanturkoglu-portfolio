@@ -54,6 +54,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: "#0b0b0c",
+  // Tells the browser the site is dark, so scrollbars and form controls match.
+  colorScheme: "dark",
 };
 
 export default function RootLayout({
@@ -70,13 +72,29 @@ export default function RootLayout({
       <head>
         {/* Marks that JavaScript runs, so scroll-reveal content can start hidden
             without a flash; without JavaScript everything simply shows. */}
-        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "document.documentElement.classList.add('js');try{if(sessionStorage.getItem('intro-seen'))document.documentElement.classList.add('intro-seen')}catch(e){}",
+          }}
+        />
+        {/* Opens the connections to Vimeo early, so thumbnails and the player
+            start loading sooner. */}
+        <link rel="preconnect" href="https://i.vimeocdn.com" crossOrigin="anonymous" />
+        <link rel="preconnect" href="https://player.vimeo.com" />
       </head>
       <body className="min-h-full flex flex-col bg-background text-foreground">
+        {/* Keyboard and screen-reader users can jump past the menu. */}
+        <a
+          href="#content"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:bg-foreground focus:px-4 focus:py-3 focus:text-xs focus:font-medium focus:uppercase focus:tracking-[0.16em] focus:text-background"
+        >
+          Skip to content
+        </a>
         <SmoothScroll />
         <CursorFollower />
         <SiteHeader />
-        <main className="flex-1">
+        <main id="content" className="flex-1">
           {/* Route changes crossfade; the header and footer stay put. */}
           <ViewTransition default="page-fade">{children}</ViewTransition>
         </main>

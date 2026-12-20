@@ -13,8 +13,8 @@ export const metadata: Metadata = {
   title,
   description: about.shortBio,
   alternates: { canonical: "/about" },
-  openGraph: { title, description: about.shortBio, url: "/about" },
-  twitter: { card: "summary_large_image", title, description: about.shortBio },
+  openGraph: { title, description: about.shortBio, url: "/about", images: ["/opengraph-image"] },
+  twitter: { card: "summary_large_image", title, description: about.shortBio, images: ["/opengraph-image"] },
 };
 
 export default function AboutPage() {
@@ -39,14 +39,16 @@ export default function AboutPage() {
         >
           {profileImage ? (
             <div className="card-zoom absolute inset-0">
-            <Image
-              src={profileImage}
-              alt={about.name}
-              fill
-              sizes="(min-width: 768px) 360px, 100vw"
-              className="object-cover"
-              priority
-            />
+              <div className="card-parallax absolute inset-x-0 -inset-y-[8%]">
+                <Image
+                  src={profileImage}
+                  alt={about.name}
+                  fill
+                  sizes="(min-width: 768px) 360px, 100vw"
+                  className="object-cover"
+                  priority
+                />
+              </div>
             </div>
           ) : (
             <span className="grain" />

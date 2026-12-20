@@ -10,6 +10,20 @@ import { useEffect, useRef, type ReactNode } from "react";
 export function HeroSection({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLElement>(null);
 
+  // The letterbox opening plays once per browser session: after it has run,
+  // later visits to the home page start straight on the full frame.
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      document.documentElement.classList.add("intro-seen");
+      try {
+        sessionStorage.setItem("intro-seen", "1");
+      } catch {
+        // Storage can be unavailable (private mode); the class still applies.
+      }
+    }, 2600);
+    return () => clearTimeout(timer);
+  }, []);
+
   useEffect(() => {
     const section = ref.current;
     if (!section || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;

@@ -12,8 +12,8 @@ export const metadata: Metadata = {
   title,
   description,
   alternates: { canonical: "/work" },
-  openGraph: { title, description, url: "/work" },
-  twitter: { card: "summary_large_image", title, description },
+  openGraph: { title, description, url: "/work", images: ["/opengraph-image"] },
+  twitter: { card: "summary_large_image", title, description, images: ["/opengraph-image"] },
 };
 
 export default async function WorkPage() {

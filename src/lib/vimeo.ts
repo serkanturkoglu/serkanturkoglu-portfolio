@@ -8,6 +8,11 @@ export interface VimeoOEmbed {
   description?: string;
   thumbnailUrl?: string;
   durationSeconds?: number;
+  /** Frame size of the video, used to give the player the film's own shape. */
+  width?: number;
+  height?: number;
+  /** The day the video was published on Vimeo (ISO date), when Vimeo shares it. */
+  uploadDate?: string;
 }
 
 /**
@@ -71,6 +76,12 @@ export async function fetchVimeoOEmbed(
       description: data.description,
       thumbnailUrl: data.thumbnail_url,
       durationSeconds: data.duration,
+      width: typeof data.width === "number" ? data.width : undefined,
+      height: typeof data.height === "number" ? data.height : undefined,
+      uploadDate:
+        typeof data.upload_date === "string" && /^\d{4}-\d{2}-\d{2}/.test(data.upload_date)
+          ? data.upload_date.slice(0, 10)
+          : undefined,
     };
   } catch {
     return null;
