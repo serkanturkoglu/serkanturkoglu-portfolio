@@ -519,6 +519,32 @@ export const projects: Project[] = [
     order: 5,
     categoryOrder: -7,
   },
+  {
+    title: "Lark - SELFMADE (Official Music Video)",
+    category: "music-video",
+    year: 2026,
+    client: "Rapkology",
+    role: "Director",
+    description:
+      "",
+    thumbnail: "",
+    vimeoUrl: "https://vimeo.com/1256836194",
+    order: 7,
+    categoryOrder: -7.5,
+  },
+  {
+    title: "Kilo Kent - BANDS (Official Music Video)",
+    category: "music-video",
+    year: 2026,
+    client: "Kilo Kent",
+    role: "Director",
+    description:
+      "",
+    thumbnail: "",
+    vimeoUrl: "https://vimeo.com/1256841346",
+    order: 4,
+    categoryOrder: -2,
+  },
 
   
   {
