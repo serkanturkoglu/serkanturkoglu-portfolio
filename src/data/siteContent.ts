@@ -477,7 +477,7 @@ export const projects: Project[] = [
       "",
     thumbnail: "",
     vimeoUrl: "https://vimeo.com/1256826217",
-    order: 26,
+    order: 2,
     categoryOrder: -10,
   },
   {
@@ -490,7 +490,7 @@ export const projects: Project[] = [
       "",
     thumbnail: "",
     vimeoUrl: "https://vimeo.com/1256823948",
-    order: 27,
+    order: 3,
     categoryOrder: -9,
   },
   {
@@ -503,7 +503,7 @@ export const projects: Project[] = [
       "",
     thumbnail: "",
     vimeoUrl: "https://vimeo.com/1256835311",
-    order: 28,
+    order: 4,
     categoryOrder: -8,
   },
   {
@@ -516,7 +516,7 @@ export const projects: Project[] = [
       "",
     thumbnail: "",
     vimeoUrl: "https://vimeo.com/1239092427",
-    order: 29,
+    order: 5,
     categoryOrder: -7,
   },
 
@@ -728,7 +728,7 @@ export const projects: Project[] = [
       "",
     thumbnail: "",
     vimeoUrl: "https://vimeo.com/1256828228",
-    order: 30,
+    order: 3,
     categoryOrder: 0,
   },
 ];
