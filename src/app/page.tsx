@@ -2,8 +2,7 @@ import Link from "next/link";
 import { HeroReel } from "@/components/HeroReel";
 import { ProjectCard } from "@/components/ProjectCard";
 import { about } from "@/data/siteContent";
-import { getFeaturedProjects, getShowreelProjects } from "@/lib/content";
-import { buildHighlightClips } from "@/lib/highlight-clips";
+import { getFeaturedProjects } from "@/lib/content";
 import { resolveProjects } from "@/lib/resolve-project";
 import { Reveal } from "@/components/Reveal";
 
@@ -11,16 +10,12 @@ const SELECTED_WORK_COUNT = 3;
 
 export default async function HomePage() {
   const selectedProjects = getFeaturedProjects().slice(0, SELECTED_WORK_COUNT);
-  const [featured, reel] = await Promise.all([
-    resolveProjects(selectedProjects),
-    resolveProjects(getShowreelProjects(), { needsDuration: true }),
-  ]);
-  const clips = buildHighlightClips(reel);
+  const featured = await resolveProjects(selectedProjects);
 
   return (
     <>
       <section className="relative flex min-h-dvh flex-col justify-end overflow-hidden">
-        <HeroReel clips={clips} />
+        <HeroReel />
 
         <div className="relative z-10 mx-auto w-full max-w-6xl px-6 pb-20 pt-40 md:px-10 md:pb-28">
           <p className="intro-rise mb-6 text-xs uppercase tracking-[0.2em] text-muted" style={{ animationDelay: "150ms" }}>

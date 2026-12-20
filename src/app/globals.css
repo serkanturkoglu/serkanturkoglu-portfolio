@@ -112,8 +112,7 @@ body {
    reduced motion (last block in this file).
    ------------------------------------------------------------------------ */
 
-/* Vimeo iframes inside the hero reel and card previews fill their box. */
-.hero-slot iframe,
+/* Vimeo iframes inside card previews fill their box. */
 .card-preview iframe {
   display: block;
   width: 100% !important;
