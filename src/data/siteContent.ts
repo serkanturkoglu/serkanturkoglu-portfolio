@@ -468,6 +468,19 @@ export const projects: Project[] = [
     categoryOrder: -4,
   },
   {
+    title: "Sarnow - Kız Yuhh (Official Music Video)",
+    category: "music-video",
+    year: 2026,
+    client: "Sarnow",
+    role: "Director",
+    description:
+      "",
+    thumbnail: "",
+    vimeoUrl: "https://vimeo.com/1257481030",
+    order: 2,
+    categoryOrder: -11,
+  },
+  {
     title: "OBYA - Kaybettiğim Aşklar (Official Music Video)",
     category: "music-video",
     year: 2026,
