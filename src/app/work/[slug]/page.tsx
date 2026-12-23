@@ -164,7 +164,6 @@ export default async function ProjectPage({
         <section className="mt-28 border-t border-border pt-10 md:mt-36 md:pt-14">
           <Link
             href={`/work/${next.slug}`}
-            data-cursor="Next"
             className="group grid grid-cols-1 items-end gap-8 focus-visible:outline-none md:grid-cols-[1fr_360px] md:gap-12"
           >
             <div className="min-w-0">

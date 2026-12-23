@@ -4,7 +4,7 @@ import { Archivo, Inter } from "next/font/google";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SmoothScroll } from "@/components/SmoothScroll";
-import { CursorFollower } from "@/components/CursorFollower";
+import { ClickPulse } from "@/components/ClickPulse";
 import { about } from "@/data/siteContent";
 import { SITE_URL } from "@/lib/site-url";
 import "./globals.css";
@@ -99,7 +99,7 @@ export default function RootLayout({
         </div>
         <div className="film-grain" aria-hidden="true" />
         <SmoothScroll />
-        <CursorFollower />
+        <ClickPulse />
         <SiteHeader />
         <main id="content" className="flex-1">
           {/* Route changes crossfade; the header and footer stay put. */}
