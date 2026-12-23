@@ -7,17 +7,24 @@ import { useEffect, useRef, useState } from "react";
  * site itself as a plain looping video. One file, cut in advance, means no
  * player to load between clips and nothing that can stall mid-cut.
  *
- * Two sizes are kept: a lighter 960×540 file for phones and small screens and a
- * 1600px file for larger screens. The right one is picked once on load, so
- * only one is ever downloaded. Visitors whose device asks to save data see the
+ * Three files are kept: a vertical 720×1280 edit for upright phones and
+ * tablets, where every shot is framed on its subject, a lighter 960×540 file
+ * for small landscape screens and a 1600px file for larger ones. Only the one
+ * that fits is downloaded; turning the device switches to the other shape. Visitors whose device asks to save data see the
  * still poster only.
  *
  * To change the reel, replace the files in public/showreel/ with a new edit
- * (same names): showreel-720.mp4, showreel-1600.mp4 and poster.jpg.
+ * (same names): showreel-720.mp4, showreel-1600.mp4 and poster.jpg,
+ * plus showreel-portrait.mp4 and poster-portrait.jpg for the vertical edit.
  */
-const POSTER = "/showreel/poster.jpg";
-const SMALL = "/showreel/showreel-720.mp4";
-const LARGE = "/showreel/showreel-1600.mp4";
+// The ?v= number makes returning visitors load a new edit at once: raise it
+// whenever the files change.
+const POSTER = "/showreel/poster.jpg?v=2";
+const SMALL = "/showreel/showreel-720.mp4?v=2";
+const PORTRAIT = "/showreel/showreel-portrait.mp4?v=2";
+const POSTER_PORTRAIT = "/showreel/poster-portrait.jpg?v=2";
+const PORTRAIT_QUERY = "(max-aspect-ratio: 4/5)";
+const LARGE = "/showreel/showreel-1600.mp4?v=2";
 
 export function HeroReel() {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -27,10 +34,15 @@ export function HeroReel() {
   useEffect(() => {
     const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
     if (connection?.saveData) return;
-    const large = window.innerWidth * Math.min(window.devicePixelRatio || 1, 2) > 1400;
-    // A one-time choice from the screen size, which the server cannot know.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setSrc(large ? LARGE : SMALL);
+    const portrait = window.matchMedia(PORTRAIT_QUERY);
+    const pick = () => {
+      const large = window.innerWidth * Math.min(window.devicePixelRatio || 1, 2) > 1400;
+      setVisible(false);
+      setSrc(portrait.matches ? PORTRAIT : large ? LARGE : SMALL);
+    };
+    pick();
+    portrait.addEventListener("change", pick);
+    return () => portrait.removeEventListener("change", pick);
   }, []);
 
   // The reel never stops: there is no pause control, and if the browser
@@ -59,13 +71,14 @@ export function HeroReel() {
 
   return (
     <div className="absolute inset-0 overflow-hidden bg-background">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={POSTER} alt="" className="absolute inset-0 h-full w-full object-cover object-[50%_35%]" fetchPriority="high" />
+      <picture>
+        <source media={PORTRAIT_QUERY} srcSet={POSTER_PORTRAIT} />
+        <img src={POSTER} alt="" className="absolute inset-0 h-full w-full object-cover object-[50%_35%]" fetchPriority="high" />
+      </picture>
       {src && (
         <video
           ref={videoRef}
           src={src}
-          poster={POSTER}
           muted
           loop
           playsInline
