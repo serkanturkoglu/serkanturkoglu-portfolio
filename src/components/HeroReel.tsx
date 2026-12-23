@@ -19,12 +19,12 @@ import { useEffect, useRef, useState } from "react";
  */
 // The ?v= number makes returning visitors load a new edit at once: raise it
 // whenever the files change.
-const POSTER = "/showreel/poster.jpg?v=2";
-const SMALL = "/showreel/showreel-720.mp4?v=2";
-const PORTRAIT = "/showreel/showreel-portrait.mp4?v=2";
-const POSTER_PORTRAIT = "/showreel/poster-portrait.jpg?v=2";
+const POSTER = "/showreel/poster.jpg?v=3";
+const SMALL = "/showreel/showreel-720.mp4?v=3";
+const PORTRAIT = "/showreel/showreel-portrait.mp4?v=3";
+const POSTER_PORTRAIT = "/showreel/poster-portrait.jpg?v=3";
 const PORTRAIT_QUERY = "(max-aspect-ratio: 4/5)";
-const LARGE = "/showreel/showreel-1600.mp4?v=2";
+const LARGE = "/showreel/showreel-1600.mp4?v=3";
 
 export function HeroReel() {
   const videoRef = useRef<HTMLVideoElement>(null);
