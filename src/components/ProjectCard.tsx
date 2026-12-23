@@ -10,7 +10,6 @@ export function ProjectCard({ project }: { project: ResolvedProject }) {
   return (
     <Link
       href={`/work/${project.slug}`}
-      data-cursor="Play"
       className="group block transition-transform duration-150 ease-out focus-visible:outline-none active:scale-[0.98]"
     >
       <ViewTransition name={`media-${project.slug}`} share="media-morph" default="none">

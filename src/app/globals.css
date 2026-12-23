@@ -182,53 +182,6 @@ iframe {
   83% { transform: translate(-12px, -71px); }
 }
 
-/* ---------- Pointer ---------- */
-.cursor-dot {
-  --size: 10px;
-  position: absolute;
-  left: 0;
-  top: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 80px;
-  height: 80px;
-  margin: -40px 0 0 -40px;
-  border-radius: 50%;
-  background: var(--color-foreground);
-  mix-blend-mode: difference;
-  scale: 0.125;
-  transition:
-    scale 0.45s cubic-bezier(0.16, 1, 0.3, 1),
-    opacity 0.3s ease,
-    background-color 0.3s ease,
-    box-shadow 0.3s ease;
-}
-.cursor-dot span {
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--color-background);
-  opacity: 0;
-  transition: opacity 0.25s ease;
-}
-.cursor-dot[data-mode="hidden"] {
-  opacity: 0;
-  scale: 0;
-}
-.cursor-dot[data-mode="ring"] {
-  scale: 0.55;
-  background: transparent;
-  box-shadow: inset 0 0 0 2px var(--color-foreground);
-}
-.cursor-dot[data-mode="label"] {
-  scale: 1;
-  mix-blend-mode: normal;
-}
-.cursor-dot[data-mode="label"] span {
-  opacity: 1;
-}
 /* A ring that opens from the point of every click or tap. */
 .click-pulse {
   position: fixed;
